@@ -9,7 +9,7 @@ Same fixed rig/target dimensions: gate ahead, stripe and crossbar below; two 128
 | Path | Front wall Hz | Down wall Hz | Largest stamp gap (front/down) | Stamp basis |
 |---|---:|---:|---:|---|
 | Gazebo 8.15.0 → `ros_gz_bridge` | 30.30 | 29.95 | 34/98 ms | simulation |
-| Gazebo → bridge → two unmodified Mongla `camera_node`s | 30.01 | 30.13 | 102/67 ms | camera-node ingress wall clock |
+| Gazebo → bridge → two unmodified Arati `camera_node`s | 30.01 | 30.13 | 102/67 ms | camera-node ingress wall clock |
 | Stonefish 1.6 → `stonefish_ros2` 1.6 | 24.32 | 30.14 | 67/50.3 ms | simulator node wall clock |
 
 The probe requires correct image dimensions, byte stride, distinct nonconstant images and increasing stamps. Inspected all four backend images: target placement is consistent; Stonefish produces a hazy gate with particles and stronger color loss. That is a meaningful optical capability, not evidence its default Jerlov profile matches the pool. Gazebo's blue background is **not** underwater attenuation. A background-color option cannot substitute for range-dependent attenuation, backscatter or port geometry.
@@ -34,11 +34,11 @@ MSS_CHECKOUT=/path/to/pinned/MSS octave-cli --quiet --eval \
   'addpath("octave"); [n,total]=test("body_accel","quiet"); assert(n==total && total>0); check_mss(getenv("MSS_CHECKOUT"));'
 ```
 
-MSS commit `526be1d21cd7d46f5d111295611fa44db8f70a8f`; 128 coupled-mass/tilted-attitude cases agreed with MSS `m2c` and `gRvect` to max absolute residuals **2.84e-14** and **1.24e-14**, respectively (transforming FLU/ENU to FRD/NED explicitly). This verifies equation terms, not Mongla coefficients or trajectory accuracy. No external Octave or MSS vehicle assets are needed by Gazebo at runtime.
+MSS commit `526be1d21cd7d46f5d111295611fa44db8f70a8f`; 128 coupled-mass/tilted-attitude cases agreed with MSS `m2c` and `gRvect` to max absolute residuals **2.84e-14** and **1.24e-14**, respectively (transforming FLU/ENU to FRD/NED explicitly). This verifies equation terms, not Arati coefficients or trajectory accuracy. No external Octave or MSS vehicle assets are needed by Gazebo at runtime.
 
 ## Vehicle-geometry wrench probe (2026-11-28)
 
-`probe_vehicle_wrenches.py` generates a 500 Hz local-only, headless DART fixture from the canonical nominal mass/inertia approximation and seven shaft stations. It injects `F = ±2 d` N and `M = r × F` about the body origin through Gazebo's one-step `Link.add_world_wrench` API. The 16 cases are both signs on each station, neutral idle, and extra surge with a synthetic 3 kg `<fluid_added_mass>` entry. There is one immersed neutral-volume primitive, no other contacts, centered CG/CB, and no drag or current. This deliberate oracle is **not** a displacement, added-mass or thrust estimate for Mongla.
+`probe_vehicle_wrenches.py` generates a 500 Hz local-only, headless DART fixture from the canonical nominal mass/inertia approximation and seven shaft stations. It injects `F = ±2 d` N and `M = r × F` about the body origin through Gazebo's one-step `Link.add_world_wrench` API. The 16 cases are both signs on each station, neutral idle, and extra surge with a synthetic 3 kg `<fluid_added_mass>` entry. There is one immersed neutral-volume primitive, no other contacts, centered CG/CB, and no drag or current. This deliberate oracle is **not** a displacement, added-mass or thrust estimate for Arati.
 
 All 16 cases passed, including no force in the next step. Surge was **0.196078 m/s²** without added mass and **0.151515 m/s²** with the 3 kg addition, as expected from `2/10.2` and `2/13.2`. The retained CSV compared to independent Octave `body_accel` with max vector residuals **8.23e-15 m/s²** and **6.4e-07 rad/s²**. The `--omit-load` negative run failed on the first nonzero case as expected. Bounds (`1e-3 m/s²`, `1e-3 rad/s²`) cover finite-step body rotation without hiding an omitted or double load. The probe observed a complete one-step impulse in either of two consecutive post-update samples, never spread over both; do not assume those callbacks establish actuator/firmware phase ordering. For an integrated controller, record the actual command, injection, and state timestamps and revisit callback ownership explicitly.
 
@@ -54,7 +54,7 @@ This run checks body-frame station loads through a real rigid body; it does not 
 
 ## Moving optics through production camera ingress (2026-11-28)
 
-`run_gazebo.sh --moving <isolated-overlay>` generates a neutral body fixture with the same two camera mounts and targets as the fixed pilot. A synthetic **0.24 N** world +X load moves the nominal 10.2 kg body; no pose teleport, thrust curve, collision contacts, motor model, calibrated optical model, or firmware is in this run. Truth odometry is consumed only by the probe. Both raw image topics flow through unmodified Mongla `camera_node`s built at `b112893e`, using `source:=ros_topic`.
+`run_gazebo.sh --moving <isolated-overlay>` generates a neutral body fixture with the same two camera mounts and targets as the fixed pilot. A synthetic **0.24 N** world +X load moves the nominal 10.2 kg body; no pose teleport, thrust curve, collision contacts, motor model, calibrated optical model, or firmware is in this run. Truth odometry is consumed only by the probe. Both raw image topics flow through unmodified Arati `camera_node`s built at `b112893e`, using `source:=ros_topic`.
 
 Two six-second runs displaced the body **0.441 m** with zero observed sway/heave and **0.0235294 m/s²** surge acceleration (analytic `0.24/10.2`). Both production outputs remained near 30 Hz (forward **29.98–30.32 Hz**, down **30.30–30.44 Hz**). Largest header gaps across runs were **97.76/86.97 ms** front/down with wall ingress stamps, not optical frame age. About **25%/15%** of the respective images changed by more than 12 of 255 in at least one channel. Opened first/last frames: the centered gate grows while the floor crossbar travels down the image, consistent with forward motion. This does not establish detector or optical-flow correctness. The repeat and a fixed-fixture rerun exited successfully with process-status checked teardown. First run images: `.local/gazebo-probe.cTfRxw/{forward,forward-last,downward,downward-last}.png`; repeat receipts are under `.local/gazebo-probe.fGn2ON/`.
 

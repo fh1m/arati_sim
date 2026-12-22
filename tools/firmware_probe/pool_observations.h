@@ -42,8 +42,8 @@ class PoolObservations {
     void onPressure(const gz::msgs::FluidPressure& m) { push(pressure,m.header(),m.pressure(),m.pressure()>90000 && m.pressure()<140000); }
 public:
     PoolObservations() {
-        if(!node.Subscribe("/mongla_sim/board/imu",&PoolObservations::onImu,this) ||
-           !node.Subscribe("/mongla_sim/board/pressure",&PoolObservations::onPressure,this))
+        if(!node.Subscribe("/arati_sim/board/imu",&PoolObservations::onImu,this) ||
+           !node.Subscribe("/arati_sim/board/pressure",&PoolObservations::onPressure,this))
             throw std::runtime_error("failed to subscribe to private pool sensors");
         std::unique_lock<std::mutex> l(mu);
         if(!cv.wait_for(l,std::chrono::seconds(5),[&]{return invalid || (!imu.empty() && !pressure.empty());}) || invalid)

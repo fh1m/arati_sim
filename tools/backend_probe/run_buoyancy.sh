@@ -6,7 +6,7 @@ mkdir -p "$root/.local"
 out=$(mktemp -d "$root/.local/buoyancy-probe.XXXXXX")
 source /opt/ros/humble/setup.bash
 export ROS_LOCALHOST_ONLY=1 ROS_DOMAIN_ID=176 ROS_LOG_DIR="$out"
-export GZ_PARTITION="mongla-buoyancy-$$" GZ_IP=127.0.0.1
+export GZ_PARTITION="arati-buoyancy-$$" GZ_IP=127.0.0.1
 ulimit -c 0
 printf 'Artifacts: %s\n' "$out"
 setsid gz sim -s -r -v 3 "$here/buoyancy.sdf" >"$out/gz.txt" 2>&1 & sim=$!

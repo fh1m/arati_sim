@@ -157,7 +157,7 @@ int main(int argc,char** argv) try {
         if(ms==mav_task.next) resume(mav_task);
         mixed=false;
         if(ms==control_task.next) resume(control_task);
-        if((scenario=="live" || virtual_board) && std::getenv("MONGLA_AXIS_PIPE") && ms%20==0) {
+        if((scenario=="live" || virtual_board) && std::getenv("ARATI_AXIS_PIPE") && ms%20==0) {
             const bool permitted=virtual_board
                 ? (interlock=="clear" && s.imu_valid && s.baro_valid && ms-s.baro_stamp_ms<150)
                 : g_state.control.mv_active;

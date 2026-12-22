@@ -60,7 +60,7 @@ def main():
                                  observe_truth, qos_profile_sensor_data)
 
     for direction in samples:
-        topic = (f'/mongla/vision/{direction}/image_raw' if args.production_ingress
+        topic = (f'/arati/vision/{direction}/image_raw' if args.production_ingress
                  else f'/backend_probe/{direction}' + ('/image_color' if args.stonefish else ''))
         node.create_subscription(Image, topic,
                                  lambda msg, name=direction: callback(name, cast(Image, msg)),

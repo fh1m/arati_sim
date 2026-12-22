@@ -1,4 +1,4 @@
-# Mongla_Sim verification contract
+# Arati_Sim verification contract
 
 ## What a run can prove
 
@@ -16,7 +16,7 @@ Every run must state its lane, inputs, pins, seed, observed output, failure case
 
 The production workspace at `b112893e` uses three different checks for three different failures: `command_lint.py` resolves documented commands, `test_no_capability_is_unreachable_anywhere.py` finds capabilities with no production import or declared deferral, and `test_shipped_constants_match_the_ledger.py` checks selected code constants against evidence. Generated command pages have their own drift check. None of those checks alone proves a mission.
 
-For this smaller workspace, the lab's [`operator_contract` test](../../src/mongla_sim_lab/test/test_operator_contract.py) checks relative links and headings in active docs and asks the **installed** ROS CLI for documented simulator executables and launch arguments. It also compares the [axial flow acceptance bars](../operator-lab.md#axial-flow-acceptance-bars) to the scorer. It does not check every shell example, external production verb, or semantic claim. Keep the evidence in the owning runbook/design, and link it rather than copying its results into a generated site.
+For this smaller workspace, the lab's [`operator_contract` test](../../src/arati_sim_lab/test/test_operator_contract.py) checks relative links and headings in active docs and asks the **installed** ROS CLI for documented simulator executables and launch arguments. It also compares the [axial flow acceptance bars](../operator-lab.md#axial-flow-acceptance-bars) to the scorer. It does not check every shell example, external production verb, or semantic claim. Keep the evidence in the owning runbook/design, and link it rather than copying its results into a generated site.
 
 A discovered executable or a static call site is not end-to-end wiring proof. For a new runtime capability, record its entrypoint, producer, consumer, observed output and a negative control. Use the existing evidence rather than treating this navigation table as another ledger:
 

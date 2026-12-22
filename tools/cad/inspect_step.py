@@ -107,7 +107,7 @@ def describe_leaf(definition, parent_pose, path, instance_name, placed):
 def export_static_review(directory, placed):
     """Tessellate in posed CAD millimetres; URDF applies mm→m and CAD→FLU once."""
     directory.mkdir(mode=0o700)
-    robot = ET.Element('robot', name='mongla_private_cad_review')
+    robot = ET.Element('robot', name='arati_private_cad_review')
     link = ET.SubElement(robot, 'link', name='review_body')
     writer = StlAPI_Writer()
     writer.ASCIIMode = False

@@ -1,6 +1,6 @@
 function check_mss (mss_root)
   % This test loads only the public, independently installed MSS modeling
-  % functions. It does not import an MSS vehicle's parameters into Mongla.
+  % functions. It does not import an MSS vehicle's parameters into Arati.
   old_path = path ();
   restore_path = onCleanup (@() path (old_path));
   addpath (fullfile (mss_root, 'LIBRARY', 'modeling'));

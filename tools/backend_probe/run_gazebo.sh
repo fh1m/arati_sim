@@ -38,7 +38,7 @@ if [[ $# -gt 0 ]]; then
   measure_args+=(--production-ingress)
 fi
 export ROS_LOCALHOST_ONLY=1 ROS_DOMAIN_ID=174 ROS_LOG_DIR="$out"
-export GZ_PARTITION="mongla-backend-$$" GZ_IP=127.0.0.1
+export GZ_PARTITION="arati-backend-$$" GZ_IP=127.0.0.1
 export GZ_SIM_RESOURCE_PATH="$here"
 export GZ_FUEL_CACHE_PATH="$out/fuel"
 unset DISPLAY
@@ -70,7 +70,7 @@ printf 'Artifacts: %s\n' "$out"
 setsid gz sim -r -s --headless-rendering -v 3 "$scene" >"$out/gazebo.txt" 2>&1 & sim=$!
 /opt/ros/humble/lib/ros_gz_bridge/parameter_bridge "${bridge_topics[@]}" >"$out/bridge.txt" 2>&1 & bridge=$!
 if [[ ${#measure_args[@]} -gt 0 ]]; then
-  camera="$overlay/mongla_vision/lib/mongla_vision/camera_node"
+  camera="$overlay/arati_vision/lib/arati_vision/camera_node"
   for direction in forward downward; do
     "$camera" --ros-args -r "__node:=camera_$direction" \
       -p source:=ros_topic -p "name:=$direction" -p "topic:=/backend_probe/$direction" \
@@ -78,7 +78,7 @@ if [[ ${#measure_args[@]} -gt 0 ]]; then
   done
 fi
 if $flow; then
-  "$(ros2 pkg prefix mongla_vision)/lib/mongla_vision/flow_node" --ros-args \
+  "$(ros2 pkg prefix arati_vision)/lib/arati_vision/flow_node" --ros-args \
     -p medium:=air -p pool_depth_m:=2.01 -p "calibration:=$out/pinhole-calibration.json" \
     -p caustic_suppression:=false -p estimate_time_offset:=false -p time_offset_s:=0.0 \
     >"$out/flow.txt" 2>&1 & camera_pids+=("$!")

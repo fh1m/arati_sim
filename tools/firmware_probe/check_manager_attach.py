@@ -18,7 +18,7 @@ import time
 
 
 def load_board_adapter(root):
-    path = root / 'src/mongla_sim_bringup/scripts/virtual_board.py'
+    path = root / 'src/arati_sim_bringup/scripts/virtual_board.py'
     spec = importlib.util.spec_from_file_location('virtual_board', path)
     if spec is None or spec.loader is None:
         raise RuntimeError('cannot load the simulator board adapter')
@@ -41,19 +41,19 @@ def main():
             m['gz_partition']==pool.name==m['run'] and health['fresh'] and 0<=time.monotonic()-health['checked_monotonic_s']<.75):
         raise ValueError('fresh isolated pool required')
     from ament_index_python.packages import get_package_prefix
-    prefix=Path(get_package_prefix('mongla_manager')).resolve(strict=True)
+    prefix=Path(get_package_prefix('arati_manager')).resolve(strict=True)
     if not prefix.is_relative_to(local): raise ValueError('manager must be installed under this workspace .local')
     out=Path(tempfile.mkdtemp(prefix='manager-attach.',dir=pool)); print(out,flush=True)
     os.environ.update(ROS_DOMAIN_ID=str(m['domain']),ROS_LOCALHOST_ONLY='1',RMW_IMPLEMENTATION=m['rmw'],
                       GZ_IP='127.0.0.1',GZ_PARTITION=pool.name,ROS_LOG_DIR=str(out/'ros-log'),SKIP_DEFAULT_XML='1',
-                      MONGLA_RUN_DIR=str(out),MONGLA_BRINGUP='none')
+                      ARATI_RUN_DIR=str(out),ARATI_BRINGUP='none')
     for key in ('ROS_DISCOVERY_SERVER','FASTRTPS_DEFAULT_PROFILES_FILE','FASTDDS_DEFAULT_PROFILES_FILE'): os.environ.pop(key,None)
     import rclpy
-    from mongla_interfaces.msg import MonglaState
+    from arati_interfaces.msg import AratiState
     rclpy.init(); node=rclpy.create_node('attach_observer'); states=[]
-    def observe_state(s: MonglaState):
+    def observe_state(s: AratiState):
         states.append((time.monotonic(),s.armed,s.depth_m))
-    node.create_subscription(MonglaState,'/mongla/state',observe_state,10)
+    node.create_subscription(AratiState,'/arati/state',observe_state,10)
     manager=board=allocator=mission=None
     names=[]
     exe=None
@@ -70,7 +70,7 @@ def main():
         with socket.socket(socket.AF_INET,socket.SOCK_STREAM) as server, (out/'manager.log').open('x') as log:
             server.bind(('127.0.0.1',0)); server.listen(1); server.settimeout(10)
             endpoint=f'tcp:127.0.0.1:{server.getsockname()[1]}'
-            manager=subprocess.Popen([prefix/'lib/mongla_manager/auv_manager_node','--ros-args','-p','mav_device:='+endpoint],
+            manager=subprocess.Popen([prefix/'lib/arati_manager/auv_manager_node','--ros-args','-p','mav_device:='+endpoint],
                                      stdout=log,stderr=subprocess.STDOUT,cwd=out,start_new_session=True)
             client,_=server.accept()
             with client:
@@ -78,7 +78,7 @@ def main():
                     (out/'virtual-interlock.txt').write_text('clear\n')
                     allocator=subprocess.Popen(['stdbuf','-oL',exe],stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True)
                     board=subprocess.Popen([local/'host-task-build/host_tasks','virtual_board'],stdin=client.fileno(),
-                                           stdout=subprocess.PIPE,cwd=out,text=True,env={**os.environ,'MONGLA_AXIS_PIPE':'1'})
+                                           stdout=subprocess.PIPE,cwd=out,text=True,env={**os.environ,'ARATI_AXIS_PIPE':'1'})
                     pump=threads.submit(adapter.drive,board,allocator,names,pool,out)
                 else:
                     board=subprocess.Popen([local/'host-task-build/host_tasks','manager'],stdin=client.fileno(),cwd=out)
@@ -90,8 +90,8 @@ def main():
             # Exercise the same movement interface a mission uses. This lane is disarmed:
             # transport-level goal acceptance alone must never count as successful motion.
             from rclpy.action import ActionClient
-            from mongla_interfaces.action import Move
-            action=ActionClient(node,Move,'/mongla/move'); assert action.wait_for_server(timeout_sec=1.)
+            from arati_interfaces.action import Move
+            action=ActionClient(node,Move,'/arati/move'); assert action.wait_for_server(timeout_sec=1.)
             goal=Move.Goal(cmd='move_forward',duration=.5,gain=20.,set_fields=['duration','gain'])
             sent=action.send_goal_async(goal); rclpy.spin_until_future_complete(node,sent,timeout_sec=2.)
             handle=sent.result() if sent.done() else None
@@ -122,11 +122,11 @@ def main():
                         raise RuntimeError(f'{verb}: {response.result.message if response is not None else "timeout"}')
                 start=time.monotonic()
                 if a.out_and_back:
-                    planner=Path(get_package_prefix('mongla_planner')).resolve(strict=True)
+                    planner=Path(get_package_prefix('arati_planner')).resolve(strict=True)
                     if not planner.is_relative_to(local):
                         raise ValueError('planner must be installed under this workspace .local')
                     with (out/'mission.log').open('x') as mission_log:
-                        mission=subprocess.Popen([planner/'lib/mongla_planner/mission','out_and_back'],
+                        mission=subprocess.Popen([planner/'lib/arati_planner/mission','out_and_back'],
                                                  stdout=mission_log,stderr=subprocess.STDOUT,cwd=out,start_new_session=True)
                         deadline=time.monotonic()+160
                         while mission.poll() is None and time.monotonic()<deadline:

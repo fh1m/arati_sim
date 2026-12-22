@@ -90,7 +90,7 @@ def make_animated_review(directory, proxy_urdf, leaves, matches, axial_origin, p
     robot = SafeET.parse(proxy_urdf, forbid_dtd=True).getroot()
     if robot is None or robot.tag != 'robot':
         raise ValueError('expected an expanded URDF')
-    robot.set('name', 'mongla_private_animated_visual_only')
+    robot.set('name', 'arati_private_animated_visual_only')
     links = {link.attrib['name']: link for link in robot.findall('link')}
     joints = {joint.attrib['name']: joint for joint in robot.findall('joint')}
     for link in links.values():
@@ -159,7 +159,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('report', type=Path)
     parser.add_argument('--vehicle', type=Path, default=Path(__file__).resolve().parents[2] /
-                        'src/mongla_description/model/vehicle.yaml')
+                        'src/arati_description/model/vehicle.yaml')
     parser.add_argument('--animate-from', type=Path,
                         help='expanded preview URDF; create animated.urdf in the private mesh directory')
     args = parser.parse_args()

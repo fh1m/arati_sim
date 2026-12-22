@@ -1,23 +1,23 @@
 # Operator lab: run, drive, inspect, replay
 
-Start with the [SITL setup](../README.md#start-sitl-then-attach-mongla). The simulation is the pool; the production `mongla` CLI is the helm. The lab never opens a board socket, publishes a demand or executes a legacy controller. It does not replace Batighor. Use one isolated DDS domain and a fresh run directory for every rehearsal. All examples below are board-free; do not source a physical deck or enable a remote station.
+Start with the [SITL setup](../README.md#start-sitl-then-attach-arati). The simulation is the pool; the production `arati` CLI is the helm. The lab never opens a board socket, publishes a demand or executes a legacy controller. It does not replace Batighor. Use one isolated DDS domain and a fresh run directory for every rehearsal. All examples below are board-free; do not source a physical deck or enable a remote station.
 
 ## Run and inspect
 
 1. In the simulation terminal, append `course:=sauvc26_qualification run_seconds:=70` to the README's SITL command. Add `private_review_urdf:="$REVIEW"` only if the reviewed local Assembly 1 appearance exists. The private STL overlay changes visuals only; the installed canonical URDF still provides the seven joints and collision model.
-2. When the listener is ready, copy its run directory into `RUN` and attach the stock manager from a separate shell. Use the checked endpoint command, not a port copied from a different run. In another shell, with the same domain and isolated Mongla overlay, run the README's stock arm/forward/stop/reverse/stop/disarm sequence. For a measured axial run use 6 s at gain 40 forward, then 6 s at gain 45 reverse. Do not substitute the manual station tool, which refuses SITL.
+2. When the listener is ready, copy its run directory into `RUN` and attach the stock manager from a separate shell. Use the checked endpoint command, not a port copied from a different run. In another shell, with the same domain and isolated Arati overlay, run the README's stock arm/forward/stop/reverse/stop/disarm sequence. For a measured axial run use 6 s at gain 40 forward, then 6 s at gain 45 reverse. Do not substitute the manual station tool, which refuses SITL.
 3. Check camera recency, board state, plant pose and each of the seven station samples. A recent image does not imply the board is armed or that the action succeeded. The terminal state, including loss of camera recency, remains visible after the simulation stops.
 
 ```bash
-ros2 run mongla_sim_lab lab status "$RUN"
-ros2 run mongla_sim_lab lab frames "$RUN" --camera overview
-ros2 run mongla_sim_lab lab frames "$RUN" --camera rotor
+ros2 run arati_sim_lab lab status "$RUN"
+ros2 run arati_sim_lab lab frames "$RUN" --camera overview
+ros2 run arati_sim_lab lab frames "$RUN" --camera rotor
 ```
 
 `frames` indexes actual files by simulation acquisition time. Open the listed PNGs locally; these are saved captures, not live frames. `drive.csv` is the paired plant trace, `ros_frames.jsonl` records raw ROS delivery, and `virtual-board.*/` has the firmware/allocator/wire receipts. After the run ends, make a bounded GIF from that same capture index:
 
 ```bash
-ros2 run mongla_sim_lab lab export-gif "$RUN" --camera rotor --start 4 --end 18
+ros2 run arati_sim_lab lab export-gif "$RUN" --camera rotor --start 4 --end 18
 ```
 
 Pick `--start` and `--end` from the listed simulation stamps for the run. The command records capture timing at 640×360 or smaller, writes a new `rotor-replay.gif` inside the run, and refuses to overwrite it. `overview`, `forward` and `downward` are also available. This is a sparse replay, not a live video feed. The export does not publish ROS data or upload files. Keep exact CAD, competition artwork and derived footage under `.local` unless the source assets and the recording are cleared. The old browser's serial/ArduSub teleop, live prop editing, uploads, payload controls, dataset ZIP and score engine are not installed.
@@ -27,44 +27,44 @@ Pick `--start` and `--end` from the listed simulation stamps for the run. The co
 From a shell with the same isolated overlays and DDS environment as the manager, attach the installed preset after both cameras are fresh:
 
 ```bash
-ros2 launch mongla_sim_lab perception.launch.py run:="$RUN" pool_depth_m:=1.6 viewer:=true
+ros2 launch arati_sim_lab perception.launch.py run:="$RUN" pool_depth_m:=1.6 viewer:=true
 ```
 
-The preset refuses a stopped run, stale camera receipt, mismatched DDS domain or a shell without `MONGLA_BRINGUP=none`. It starts production camera ingress, YOLO, flow and localization, plus the optional loopback viewer. It does **not** start the manager or run a mission. Use `detectors:=false` to isolate flow and routing from inference. Use only trusted production model files; never pass an unreviewed checkpoint to the detector.
+The preset refuses a stopped run, stale camera receipt, mismatched DDS domain or a shell without `ARATI_BRINGUP=none`. It starts production camera ingress, YOLO, flow and localization, plus the optional loopback viewer. It does **not** start the manager or run a mission. Use `detectors:=false` to isolate flow and routing from inference. Use only trusted production model files; never pass an unreviewed checkpoint to the detector.
 
 ### NVIDIA workstation
 
-CPU is the default so the launch is portable. On the tested Humble container, the RTX 2060 was visible to both Gazebo and the separate production vision Python. Verify the *production* interpreter, not `MONGLA_SIM_PYTHON` (which is isolated for Gazebo bindings):
+CPU is the default so the launch is portable. On the tested Humble container, the RTX 2060 was visible to both Gazebo and the separate production vision Python. Verify the *production* interpreter, not `ARATI_SIM_PYTHON` (which is isolated for Gazebo bindings):
 
 ```bash
 nvidia-smi
 /usr/bin/python3 -c 'import torch, ultralytics; print(torch.__version__, ultralytics.__version__); x = torch.ones((64,64), device="cuda:0"); print((x @ x)[0,0].item(), torch.cuda.get_device_name(0))'
-ros2 launch mongla_sim_lab perception.launch.py run:="$RUN" \
+ros2 launch arati_sim_lab perception.launch.py run:="$RUN" \
   pool_depth_m:=1.6 detector_device:=cuda:0 viewer:=true
 ```
 
-The verified workstation already had PyTorch `2.11.0+cu128`, Ultralytics `8.4.38` and a compatible driver (`615.78.08`). Nothing new was installed there. On another host, provide the compatible PyTorch CUDA build and Ultralytics in the runtime that owns `mongla_vision`; do not install CUDA/YOLO into the Gazebo interpreter or add them as mandatory simulator dependencies. Use an explicit `.pt` plus its sidecar. Explicit `cuda:N` requests fail if unavailable; the lab does not silently pick CPU, Hailo or another GPU. Confirm **both** `ready on cuda:0` messages and actual `/detections` arrays; GPU allocation or an empty array does not prove a correct detection.
+The verified workstation already had PyTorch `2.11.0+cu128`, Ultralytics `8.4.38` and a compatible driver (`615.78.08`). Nothing new was installed there. On another host, provide the compatible PyTorch CUDA build and Ultralytics in the runtime that owns `arati_vision`; do not install CUDA/YOLO into the Gazebo interpreter or add them as mandatory simulator dependencies. Use an explicit `.pt` plus its sidecar. Explicit `cuda:N` requests fail if unavailable; the lab does not silently pick CPU, Hailo or another GPU. Confirm **both** `ready on cuda:0` messages and actual `/detections` arrays; GPU allocation or an empty array does not prove a correct detection.
 
-Alternatively, debug each process separately using the commands below. Do not run both forms in the same domain. The required `.pt` and sidecar come from the pinned production vision install, not Mongla_Sim. Use the **full `.pt` filename**. On the tested revision, a bare model stem selected a sibling `.hef` even with `device_cls:=cpu`; both detectors then exited because Hailo was unavailable.
+Alternatively, debug each process separately using the commands below. Do not run both forms in the same domain. The required `.pt` and sidecar come from the pinned production vision install, not Arati_Sim. Use the **full `.pt` filename**. On the tested revision, a bare model stem selected a sibling `.hef` even with `device_cls:=cpu`; both detectors then exited because Hailo was unavailable.
 
 ```bash
-VISION=$(ros2 pkg prefix mongla_vision)/share/mongla_vision
+VISION=$(ros2 pkg prefix arati_vision)/share/arati_vision
 MODEL="$VISION/models/sauvc_sim.pt"
 test -f "$MODEL" && test -f "${MODEL%.pt}.yaml" || exit 1
-ros2 launch mongla_vision vision_dual.launch.py \
-  fwd_topic:=/mongla_sim/cameras/forward/image_raw \
-  dwn_topic:=/mongla_sim/cameras/downward/image_raw \
+ros2 launch arati_vision vision_dual.launch.py \
+  fwd_topic:=/arati_sim/cameras/forward/image_raw \
+  dwn_topic:=/arati_sim/cameras/downward/image_raw \
   fwd_model:="$MODEL" dwn_model:="$MODEL" fwd_classes:=qual_gate \
   dwn_classes:=drum_red,drum_blue,drum_red_pinger \
   device_cls:=cpu paused:=false viewer:=false tracking:=false
 ```
 
 ```bash
-ros2 run mongla_vision flow_node --ros-args \
+ros2 run arati_vision flow_node --ros-args \
   -p medium:=air -p pool_depth_m:=1.6 -p calibration:="$RUN/downward-pinhole.json" \
   -p estimate_time_offset:=false -p time_offset_s:=0.0 -p caustic_suppression:=false
 # In another shell:
-ros2 run mongla_localization localization_node
+ros2 run arati_localization localization_node
 ```
 
 `medium:=air` means ideal pinhole intrinsics, not air physics. `1.6` m is the nominal SAUVC depth, not a per-position correction across the sloped floor. The live flow gets depth and IMU rates from the production manager, not Gazebo truth. The observer below records arrival clocks, both cameras, detector arrays (including empty ones), gyro, depth, quality, velocity and localization output. For each detection hypothesis it keeps pixel center, width, height and orientation in `bbox_px` alongside class and confidence, so a box can be checked against the actual target instead of counting class IDs. A DDS-only harness fed one empty and one known-box message and verified exact receipts in `.local/observer-box.yaOkP5/`; it did not run a detector, planner or plant. Start it before driving and let it finish or retain its partial recording with the reason.
@@ -72,12 +72,12 @@ ros2 run mongla_localization localization_node
 ```bash
 # Use a new private receipt directory.
 CAPTURE=$(mktemp -d "$PWD/.local/production-rehearsal.XXXXXX")
-python3 src/mongla_sim_lab/test/observe_production.py "$CAPTURE/observations.jsonl" --seconds 60
+python3 src/arati_sim_lab/test/observe_production.py "$CAPTURE/observations.jsonl" --seconds 60
 # After the driving window, score only against withheld plant truth:
-python3 src/mongla_sim_lab/test/score_live_flow.py "$RUN/drive.csv" "$CAPTURE/observations.jsonl"
+python3 src/arati_sim_lab/test/score_live_flow.py "$RUN/drive.csv" "$CAPTURE/observations.jsonl"
 ```
 
-The scorer takes near-level, powered truth every 0.20 simulated seconds when |surge| ≥ 0.07 m/s and lateral speed ≤ 0.03 m/s. It pairs the nearest valid flow observation within 0.15 s of the plant sample on the **host monotonic receipt clock**, counts missing observations against coverage, and separately scores sign and median absolute error. See the [acceptance bars](#axial-flow-acceptance-bars) for the per-direction criteria. It does not measure acquisition latency or reproduce the bench metric. Mongla's pinned `measured-bars.md`, §107, reports **98.5% of the taped distance** (median of three 30 cm lateral slides, with fitted de-rotation gains on a rigid board/camera rig held 0.445 m above the floor). That number is not frame coverage; the traces used only 44–47 of 113–168 intervals. No new physical slide was run here. For a direct comparison, reuse the pinned `tools/bench/flow_derot_ab.py --lateral` protocol with independently known travel, matching camera/gyro inputs and the same distance statistic. Do not copy the rig's fitted gains to another mount as calibration.
+The scorer takes near-level, powered truth every 0.20 simulated seconds when |surge| ≥ 0.07 m/s and lateral speed ≤ 0.03 m/s. It pairs the nearest valid flow observation within 0.15 s of the plant sample on the **host monotonic receipt clock**, counts missing observations against coverage, and separately scores sign and median absolute error. See the [acceptance bars](#axial-flow-acceptance-bars) for the per-direction criteria. It does not measure acquisition latency or reproduce the bench metric. Arati's pinned `measured-bars.md`, §107, reports **98.5% of the taped distance** (median of three 30 cm lateral slides, with fitted de-rotation gains on a rigid board/camera rig held 0.445 m above the floor). That number is not frame coverage; the traces used only 44–47 of 113–168 intervals. No new physical slide was run here. For a direct comparison, reuse the pinned `tools/bench/flow_derot_ab.py --lateral` protocol with independently known travel, matching camera/gyro inputs and the same distance statistic. Do not copy the rig's fitted gains to another mount as calibration.
 
 ### Axial flow acceptance bars
 
@@ -96,16 +96,16 @@ The [observed runs](#observed-results) include both a loaded CUDA pass and a loa
 Use the existing, locally installed Batighor web assets. The lab's `serve_viewer` uses the pinned production HTTP application but supplies a loopback-only server before socket construction. Both the stock HTTP CLI and the default production bridge bind on all interfaces at the source pin; do not substitute them. The viewer preset starts both local services. For separate diagnostics, run in two shells with the same isolated domain:
 
 ```bash
-ros2 run mongla_sim_lab serve_viewer --port 18096 --bridge-port 18796
+ros2 run arati_sim_lab serve_viewer --port 18096 --bridge-port 18796
 ```
 
 ```bash
 ros2 run foxglove_bridge foxglove_bridge --ros-args \
   -p address:=127.0.0.1 -p port:=18796 -p 'capabilities:=[time]' \
-  -p 'topic_whitelist:=[^/mongla/vision/.*image_raw$,^/mongla/vision/.*detections$,^/mongla/vision/.*flow_quality$,^/mongla/state$,^/mongla/odom$]'
+  -p 'topic_whitelist:=[^/arati/vision/.*image_raw$,^/arati/vision/.*detections$,^/arati/vision/.*flow_quality$,^/arati/state$,^/arati/odom$]'
 ```
 
-Verify both sockets listen on `127.0.0.1`, then open `http://127.0.0.1:18096/` locally. Check the actual listeners with `ss -ltn`; the lab refuses an unverified production HTTP factory before opening a socket. The earlier local rehearsal used an isolated copy with a loopback patch and did not establish that a stock Batighor install binds locally. To verify transport without a browser, run `python3 src/mongla_sim_lab/test/check_viewer.py` with `websockets` 16 installed. The probe offers both protocol IDs used by the pinned Lichtblick bundle; the installed Foxglove 3.4.3 accepts `foxglove.sdk.v1`, not a legacy-only handshake.
+Verify both sockets listen on `127.0.0.1`, then open `http://127.0.0.1:18096/` locally. Check the actual listeners with `ss -ltn`; the lab refuses an unverified production HTTP factory before opening a socket. The earlier local rehearsal used an isolated copy with a loopback patch and did not establish that a stock Batighor install binds locally. To verify transport without a browser, run `python3 src/arati_sim_lab/test/check_viewer.py` with `websockets` 16 installed. The probe offers both protocol IDs used by the pinned Lichtblick bundle; the installed Foxglove 3.4.3 accepts `foxglove.sdk.v1`, not a legacy-only handshake.
 
 Arm/stop/disarm remain stock CLI operations. For normal teardown, issue STOP and DISARM, verify their terminal responses, stop the manager, interrupt the lab's launch supervisor, then let a bounded simulation finish. In Bash automation, start the lab with `setsid env --default-signal=INT ros2 launch -n ... &` and send `kill -INT` to that launch PID. The `env` flag restores SIGINT when Bash starts an asynchronous command with SIGINT ignored; `-n` tells Humble launch to forward the signal to its children. Do not signal the entire process group first: an early child exit is an error by design. After a transport loss, preserve failure receipts and restart the run; do not reuse its endpoint or treat a broken socket as confirmed disarm.
 

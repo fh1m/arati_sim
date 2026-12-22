@@ -61,7 +61,7 @@ def main():
     root = here.parents[1]
     if not args.output.resolve().is_relative_to(root / '.local'):
         parser.error('write fixture output under the workspace .local directory')
-    with (root / 'src/mongla_description/model/vehicle.yaml').open() as stream:
+    with (root / 'src/arati_description/model/vehicle.yaml').open() as stream:
         body = yaml.safe_load(stream)['body']
     tree = SafeET.parse(here / 'dual_camera.sdf', forbid_dtd=True)
     world = tree.find('world')

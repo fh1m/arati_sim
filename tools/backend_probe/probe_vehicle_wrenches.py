@@ -69,13 +69,13 @@ def main():
     local = root / '.local'
     local.mkdir(exist_ok=True, mode=0o700)
     out = Path(tempfile.mkdtemp(prefix='vehicle-wrench.', dir=local))
-    os.environ['GZ_PARTITION'] = f'mongla-vehicle-wrench-{os.getpid()}'
+    os.environ['GZ_PARTITION'] = f'arati-vehicle-wrench-{os.getpid()}'
     os.environ['GZ_IP'] = '127.0.0.1'
     # Import transport-backed bindings only after selecting the local partition.
     from gz.math7 import Vector3d
     from gz.sim8 import Link, Model, TestFixture, world_entity
 
-    canonical = yaml.safe_load((root / 'src/mongla_description/model/vehicle.yaml').read_text())
+    canonical = yaml.safe_load((root / 'src/arati_description/model/vehicle.yaml').read_text())
     body = canonical['body']
     mass = body['nominal_mass']
     a, b, c = (body[key] / 2 for key in ('length', 'width', 'height'))

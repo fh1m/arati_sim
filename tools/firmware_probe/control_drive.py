@@ -29,7 +29,7 @@ def main():
         fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB);write({});start=time.monotonic(); active=[]
         alloc=subprocess.Popen(['stdbuf','-oL',exe],stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True)
         host=subprocess.Popen([sys.executable,'-u',str(Path(__file__).with_name('run.py')),a.firmware,'--live-shadow',pool],
-                              stdout=subprocess.PIPE,text=True,env={**os.environ,'MONGLA_AXIS_PIPE':'1'})
+                              stdout=subprocess.PIPE,text=True,env={**os.environ,'ARATI_AXIS_PIPE':'1'})
         try:
             assert alloc.stdout is not None and alloc.stdin is not None and host.stdout is not None
             assert len(alloc.stdout.readline().split())==6

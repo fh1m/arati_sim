@@ -9,7 +9,7 @@ if __name__ == '__main__':
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--omit-load', action='store_true')
     args = p.parse_args()
-    os.environ.setdefault('MONGLA_SIM_PYTHON', sys.executable)
-    os.execvp('ros2', ['ros2', 'launch', 'mongla_sim_bringup', 'sim.launch.py', 'profile:=fixture',
+    os.environ.setdefault('ARATI_SIM_PYTHON', sys.executable)
+    os.execvp('ros2', ['ros2', 'launch', 'arati_sim_bringup', 'sim.launch.py', 'profile:=fixture',
                       'archive:=' + str(Path(__file__).resolve().parents[2]),
                       'omit_load:=' + str(args.omit_load).lower()])

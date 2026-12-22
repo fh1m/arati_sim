@@ -94,7 +94,7 @@ def main():
     p.add_argument('firmware_repo',type=Path)
     p.add_argument('--sitl',action='store_true',help='build the pinned candidate and verify its live-load oracle')
     args=p.parse_args()
-    model=ROOT/'install/mongla_description/share/mongla_description/model'
+    model=ROOT/'install/arati_description/share/arati_description/model'
     raw=(model/'vehicle.yaml').read_bytes(); cfg=yaml.safe_load(raw); names=list(cfg['stations'])
     cg=np.array(cfg['body']['cg']); stations=list(cfg['stations'].values()); assert len(stations)==7
     pos=np.array([s['xyz'] for s in stations]); axes=np.array([Rotation.from_euler('xyz',s['rpy']).apply([0,0,1]) for s in stations])

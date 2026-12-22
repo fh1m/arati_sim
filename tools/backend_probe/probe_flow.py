@@ -14,7 +14,7 @@ import time
 
 import rclpy
 from geometry_msgs.msg import TwistWithCovarianceStamped, Vector3Stamped
-from mongla_interfaces.msg import MonglaState
+from arati_interfaces.msg import AratiState
 from nav_msgs.msg import Odometry
 from PIL import Image
 from rclpy.qos import qos_profile_sensor_data
@@ -35,16 +35,16 @@ def main():
     quality: list[tuple[float, int]] = []
     late_frames = set()
     late_example = None
-    depth = node.create_publisher(MonglaState, '/mongla/state', 10)
-    gyro = node.create_publisher(Vector3Stamped, '/mongla/imu_rates', 10)
+    depth = node.create_publisher(AratiState, '/arati/state', 10)
+    gyro = node.create_publisher(Vector3Stamped, '/arati/imu_rates', 10)
 
     def publish_observations():
         rates = Vector3Stamped()
-        rates.header.frame_id = 'mongla'
+        rates.header.frame_id = 'arati'
         rates.header.stamp = node.get_clock().now().to_msg()
         gyro.publish(rates)
         if time.monotonic() < depth_off:
-            state = MonglaState()
+            state = AratiState()
             state.header.stamp = rates.header.stamp
             # Virtual surface at z=2 m and colocated port at z=1-.08 = .92 m.
             # The floor is z=-.01 m, so surveyed depth is 2.01 m; scale height .93 m.
@@ -72,7 +72,7 @@ def main():
             if late_example is None:
                 late_example = msg
 
-    suffix = '/mongla/vision/downward'
+    suffix = '/arati/vision/downward'
     node.create_subscription(ImageMsg, suffix + '/image_raw', on_image, qos_profile_sensor_data)
     node.create_subscription(TwistWithCovarianceStamped, suffix + '/velocity', on_flow,
                              qos_profile_sensor_data)

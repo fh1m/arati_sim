@@ -1,6 +1,6 @@
 # Competition worlds and prop library
 
-`mongla_sim_worlds` owns the catalog. It reads SDF and resources from Git object `f836cf73d64e94b5533a92309b80c11890f2017e` in `archive/pixhawk-jetson`. The installed package contains the importer and identifiers, not a second copy of the old archive or its controller. No network model resolution or legacy code execution is needed.
+`arati_sim_worlds` owns the catalog. It reads SDF and resources from Git object `f836cf73d64e94b5533a92309b80c11890f2017e` in `archive/pixhawk-jetson`. The installed package contains the importer and identifiers, not a second copy of the old archive or its controller. No network model resolution or legacy code execution is needed.
 
 | `course:=` | What loads |
 |---|---|
@@ -18,14 +18,14 @@
 | `rs_task_octagon` | Octagon, resupply table and items |
 | `rs_task_torpedo` | Survey/repair target board and pinger body |
 
-Run `ros2 run mongla_sim_worlds course_catalog props` for the 26 available prop identifiers, including models not placed by a stock course. Props keep their instance names, ENU poses, visible geometry, materials and collision shapes. The default importer fixes every prop at its authored rest pose. [Opt-in RoboSub articulation](#opt-in-robosub-articulation) preserves selected gate and slalom joints; loose-object pickup, buoyant balls and pinger signals are not modeled. The archived water surface mesh, marine snow, FX sidecars, command systems, vehicle, DVL and buoyancy systems are not loaded. The retained swirled floor material is not a physics or image model of dynamic caustics. These are competition-inspired archived layouts, not official certification of dimensions, rules or optical conditions.
+Run `ros2 run arati_sim_worlds course_catalog props` for the 26 available prop identifiers, including models not placed by a stock course. Props keep their instance names, ENU poses, visible geometry, materials and collision shapes. The default importer fixes every prop at its authored rest pose. [Opt-in RoboSub articulation](#opt-in-robosub-articulation) preserves selected gate and slalom joints; loose-object pickup, buoyant balls and pinger signals are not modeled. The archived water surface mesh, marine snow, FX sidecars, command systems, vehicle, DVL and buoyancy systems are not loaded. The retained swirled floor material is not a physics or image model of dynamic caustics. These are competition-inspired archived layouts, not official certification of dimensions, rules or optical conditions.
 
 The modern plant is composed once. It keeps the archive vehicle's X/Y and orientation for named courses; apply the current profile's normal spawn Z independently so stock SITL admission stays meaningful. Do not change pressure or arm guards to rescue a course. The `gate` and `control` regression starts preserve their previous geometry, lighting, spawn and scoring. The fixture does not accept a competition layout.
 
 ## Opt-in RoboSub articulation
 
 ```bash
-ros2 launch mongla_sim_bringup sim.launch.py profile:=pool_drive \
+ros2 launch arati_sim_bringup sim.launch.py profile:=pool_drive \
   course:=robosub26_full articulated_props:=true run_seconds:=6
 ```
 
